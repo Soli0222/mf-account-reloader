@@ -28,7 +28,7 @@ jobs:
         run: |
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
           actionlint -shellcheck="" -ignore 'unexpected key "queue" for "concurrency" section'
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
       - name: Renovate validator
