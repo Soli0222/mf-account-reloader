@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.11](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.10...v0.1.11) (2026-12-05)
+
+
+### 修正・依存関係の更新
+
+* **deps:** update chromium runtime to v156.0.8078.129-1~deb13u1 ([#99](https://github.com/Soli0222/mf-account-reloader/issues/99)) ([65183a3](https://github.com/Soli0222/mf-account-reloader/commit/65183a313ee4a000bdef314655f312859afe6c56))
+* **deps:** update module github.com/chromedp/cdproto to v0.161.1 ([#96](https://github.com/Soli0222/mf-account-reloader/issues/96)) ([d8b6e1a](https://github.com/Soli0222/mf-account-reloader/commit/d8b6e1afb6c0baa0d4d458d50c6df85f9abf9e72))
+* **deps:** update module github.com/chromedp/chromedp to v0.24.1 ([#93](https://github.com/Soli0222/mf-account-reloader/issues/93)) ([532ca8d](https://github.com/Soli0222/mf-account-reloader/commit/532ca8d537109609fe3093b648b4762c6c241e72))
+* **deps:** update module github.com/chromedp/chromedp to v0.24.3 ([#97](https://github.com/Soli0222/mf-account-reloader/issues/97)) ([603d348](https://github.com/Soli0222/mf-account-reloader/commit/603d3484605a9c1e2e35b3eca1dc0567af8417ad))
+
+
+### 保守
+
+* **chart:** bump mf-account-reloader chart version to 0.2.9 ([1d239b9](https://github.com/Soli0222/mf-account-reloader/commit/1d239b90d2fc2d01ff3253b79fc7377480327cef))
+* **deps:** update actions/setup-node action to v7.2.0 ([#98](https://github.com/Soli0222/mf-account-reloader/issues/98)) ([eac9041](https://github.com/Soli0222/mf-account-reloader/commit/eac9041043c882262f373aedeebcbc378dcd7ec5))
+* **deps:** update renovatebot/github-action action to v48.0.1 ([#94](https://github.com/Soli0222/mf-account-reloader/issues/94)) ([1ea9687](https://github.com/Soli0222/mf-account-reloader/commit/1ea968723715a105432b1dd83f968fa9f9e0e3d9))
+* **deps:** update soli0222/shared-workflows action to v1.4.0 ([#100](https://github.com/Soli0222/mf-account-reloader/issues/100)) ([b7d2106](https://github.com/Soli0222/mf-account-reloader/commit/b7d2106d4e626085a4bbd2c77c98645583684057))
+
 ## [0.1.10](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.9...v0.1.10) (2026-11-28)
 
 
