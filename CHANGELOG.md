@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.12](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.11...v0.1.12) (2026-12-12)
+
+
+### 修正・依存関係の更新
+
+* **deps:** update chromium runtime to v156.0.8078.149-1~deb13u1 ([#109](https://github.com/Soli0222/mf-account-reloader/issues/109)) ([f81214b](https://github.com/Soli0222/mf-account-reloader/commit/f81214bea6c7e857468f4c659c784e1e9cdbb074))
+* **deps:** update golang docker tag to v1.27.5 ([#106](https://github.com/Soli0222/mf-account-reloader/issues/106)) ([23c9164](https://github.com/Soli0222/mf-account-reloader/commit/23c9164b3084e1dabc691da4a879ea8c80f07b8e))
+* **deps:** update module github.com/chromedp/cdproto to v0.161.5 ([#105](https://github.com/Soli0222/mf-account-reloader/issues/105)) ([b339011](https://github.com/Soli0222/mf-account-reloader/commit/b339011dd8db38a0e3e55b4367e819c788b7ead5))
+* **deps:** update module github.com/chromedp/chromedp to v0.24.6 ([#102](https://github.com/Soli0222/mf-account-reloader/issues/102)) ([249a0c8](https://github.com/Soli0222/mf-account-reloader/commit/249a0c830cdd1128f1d8ed86a8f67e9ea1d406da))
+* **deps:** update module github.com/chromedp/chromedp to v0.24.8 ([#107](https://github.com/Soli0222/mf-account-reloader/issues/107)) ([a4ee69b](https://github.com/Soli0222/mf-account-reloader/commit/a4ee69bc487a9b2263db1caadcc034ba420cdf4d))
+
+
+### 保守
+
+* **chart:** bump mf-account-reloader chart version to 0.2.10 ([6cdf9d8](https://github.com/Soli0222/mf-account-reloader/commit/6cdf9d82f8b6afefac517a2cc99e6b50aad03c7b))
+* **deps:** update renovatebot/github-action action to v48.0.2 ([#104](https://github.com/Soli0222/mf-account-reloader/issues/104)) ([f2d2005](https://github.com/Soli0222/mf-account-reloader/commit/f2d2005311aefadb149050030839f54ef82b1170))
+
 ## [0.1.11](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.10...v0.1.11) (2026-12-06)
 
 
