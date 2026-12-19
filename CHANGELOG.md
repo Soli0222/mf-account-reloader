@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.1.13](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.12...v0.1.13) (2026-12-19)
+
+
+### 修正・依存関係の更新
+
+* **deps:** update module github.com/chromedp/cdproto to v0.162.0 ([#113](https://github.com/Soli0222/mf-account-reloader/issues/113)) ([4477479](https://github.com/Soli0222/mf-account-reloader/commit/4477479e792095098eae387e653220232c3a1cb5))
+* **deps:** update module github.com/chromedp/cdproto to v0.162.1 ([#114](https://github.com/Soli0222/mf-account-reloader/issues/114)) ([79e139c](https://github.com/Soli0222/mf-account-reloader/commit/79e139c66c48d786040b7e7438cae0fc6ba68c04))
+* **deps:** update module github.com/chromedp/cdproto to v0.162.2 ([#115](https://github.com/Soli0222/mf-account-reloader/issues/115)) ([a4e91f4](https://github.com/Soli0222/mf-account-reloader/commit/a4e91f45d7e02fb1be9771daaff9bba0b797e17c))
+* **deps:** update module golang.org/x/sys to v0.51.0 ([#108](https://github.com/Soli0222/mf-account-reloader/issues/108)) ([9b4d4b0](https://github.com/Soli0222/mf-account-reloader/commit/9b4d4b00a559d110ce4eae31cbd1831e1fe3fdcc))
+
+
+### 保守
+
+* **chart:** bump mf-account-reloader chart version to 0.2.11 ([f282454](https://github.com/Soli0222/mf-account-reloader/commit/f282454858c75ca8269e4474bede2b7edab0b1fb))
+* **deps:** update actions/create-github-app-token action to v3.5.0 ([#116](https://github.com/Soli0222/mf-account-reloader/issues/116)) ([1d8163d](https://github.com/Soli0222/mf-account-reloader/commit/1d8163d52291d7102d07e745bb180f138ed6e617))
+* **deps:** update renovatebot/github-action action to v48.0.3 ([#111](https://github.com/Soli0222/mf-account-reloader/issues/111)) ([d14751b](https://github.com/Soli0222/mf-account-reloader/commit/d14751bf3a41a3e10e9c2db83ff9d2a4f4dcc9a9))
+
 ## [0.1.12](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.11...v0.1.12) (2026-12-13)
 
 
