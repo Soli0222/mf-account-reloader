@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.14](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.13...v0.1.14) (2026-12-23)
+
+
+### 修正・依存関係の更新
+
+* **deps:** update chromium runtime to v156.0.8078.159-1~deb13u1 ([#118](https://github.com/Soli0222/mf-account-reloader/issues/118)) ([22d255c](https://github.com/Soli0222/mf-account-reloader/commit/22d255cb30b9cbc42712b553c89ca57575c35621))
+* **deps:** update module github.com/chromedp/cdproto to v0.162.4 ([#119](https://github.com/Soli0222/mf-account-reloader/issues/119)) ([45a5bb4](https://github.com/Soli0222/mf-account-reloader/commit/45a5bb48815b2d58356c0986a0a5f3175ff19999))
+* **deps:** update module github.com/chromedp/cdproto to v0.162.5 ([#122](https://github.com/Soli0222/mf-account-reloader/issues/122)) ([b107914](https://github.com/Soli0222/mf-account-reloader/commit/b107914204b520aeb46602285ab4ca83be673075))
+* log privacy-safe diagnostics on update confirmation failure ([#123](https://github.com/Soli0222/mf-account-reloader/issues/123)) ([9714fd5](https://github.com/Soli0222/mf-account-reloader/commit/9714fd5ae67a181126852f2bcbef46b20e9958f5))
+
+
+### 保守
+
+* **chart:** bump mf-account-reloader chart version to 0.2.12 ([e6a4055](https://github.com/Soli0222/mf-account-reloader/commit/e6a40556cc6e3bb44c598fa90de3653a75e8cefb))
+* **deps:** update renovatebot/github-action action to v48.0.4 ([#121](https://github.com/Soli0222/mf-account-reloader/issues/121)) ([4a1f7f8](https://github.com/Soli0222/mf-account-reloader/commit/4a1f7f84245e3eb5bd9cdaf89c923945da408d91))
+
 ## [0.1.13](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.12...v0.1.13) (2026-12-19)
 
 
