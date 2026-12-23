@@ -193,6 +193,7 @@ func perform(ctx context.Context, in Invocation, c config.Config, credentials co
 		return result, e
 	}
 	adapter := moneyforward.New(b, time.Duration(c.Timeouts.Navigation), time.Duration(c.Timeouts.Action))
+	adapter.Logger = logger
 	manager := auth.Manager{Browser: b, Accounts: adapter, LoginTimeout: time.Duration(c.Timeouts.Login)}
 	if in.Command == "auth login" {
 		logger.Info("complete login in the dedicated browser and open /accounts")

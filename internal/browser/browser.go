@@ -34,6 +34,7 @@ type Browser struct {
 	pending                 atomic.Int32
 	unexpected              atomic.Bool
 	documentStatuses        sync.Map
+	update                  updateTrace
 }
 
 func Open(ctx context.Context, c config.Config) (*Browser, error) {
@@ -84,6 +85,15 @@ func Open(ctx context.Context, c config.Config) (*Browser, error) {
 			return nil, failure.New(1, "cannot configure browser user agent")
 		}
 	}
+	requests := chromedp.Events(bc, network.RequestWillBeSent)
+	go func() {
+		for ev, e := range requests {
+			if e != nil {
+				return
+			}
+			b.update.recordRequest(&ev)
+		}
+	}()
 	responses := chromedp.Events(bc, network.ResponseReceived)
 	go func() {
 		for ev, e := range responses {
@@ -93,6 +103,16 @@ func Open(ctx context.Context, c config.Config) (*Browser, error) {
 			if ev.Type == network.ResourceTypeDocument && ev.LoaderID != "" {
 				b.documentStatuses.Store(ev.LoaderID, int(ev.Response.Status))
 			}
+			b.update.recordResponse(&ev)
+		}
+	}()
+	failures := chromedp.Events(bc, network.LoadingFailed)
+	go func() {
+		for ev, e := range failures {
+			if e != nil {
+				return
+			}
+			b.update.recordLoadingFailed(&ev)
 		}
 	}()
 	events := chromedp.Events(bc, page.JavascriptDialogOpening)
@@ -106,6 +126,7 @@ func Open(ctx context.Context, c config.Config) (*Browser, error) {
 			if !accept {
 				b.unexpected.Store(true)
 			}
+			b.update.recordDialog(accept)
 			_, _ = chromedp.Call(bc, page.HandleJavaScriptDialog, page.HandleJavaScriptDialogParams{Accept: accept})
 		}
 	}()
@@ -365,15 +386,6 @@ func (b *Browser) RecordOrigin(ctx context.Context) error {
 	}
 	return nil
 }
-func (b *Browser) BeginUpdate(bulk bool) {
-	b.unexpected.Store(false)
-	if bulk {
-		b.pending.Store(1)
-	} else {
-		b.pending.Store(2)
-	}
-}
-func (b *Browser) EndUpdate()             { b.pending.Store(0) }
 func (b *Browser) UnexpectedDialog() bool { return b.unexpected.Load() }
 
 func cloneOrigins(input map[string]map[string]string) map[string]map[string]string {

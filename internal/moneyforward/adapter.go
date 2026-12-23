@@ -3,6 +3,8 @@ package moneyforward
 import (
 	"context"
 	_ "embed"
+	"errors"
+	"log/slog"
 	"net/url"
 	"time"
 
@@ -19,6 +21,7 @@ type Adapter struct {
 	Browser            *browser.Browser
 	AccountsURL        string
 	Navigation, Action time.Duration
+	Logger             *slog.Logger
 	observedUpdating   map[string]bool
 	bulkPageDirty      bool
 }
@@ -32,28 +35,32 @@ func SameAccountsURL(raw, expected string) bool {
 	return e == nil && f == nil && u.User == nil && u.Scheme == v.Scheme && u.Host == v.Host && (u.Path == v.Path || u.Path == v.Path+"/")
 }
 func (a *Adapter) Probe(ctx context.Context) (Snapshot, bool, error) {
+	s, ok, _, e := a.probe(ctx)
+	return s, ok, e
+}
+func (a *Adapter) probe(ctx context.Context) (Snapshot, bool, int, error) {
 	c, cancel := a.Browser.Bound(ctx, a.Action)
 	defer cancel()
 	var s Snapshot
 	u, e := a.Browser.URL(c)
 	if e != nil {
-		return s, false, e
+		return s, false, 0, e
 	}
 	if !SameAccountsURL(u, a.AccountsURL) {
-		return s, false, nil
+		return s, false, 0, nil
 	}
 	status, e := a.Browser.DocumentStatus(c)
 	if e != nil {
-		return s, false, e
+		return s, false, 0, e
 	}
 	if e = browser.ResponseError(status); e != nil {
-		return s, false, e
+		return s, false, status, e
 	}
 	e = a.Browser.Read(c, `function(arg){const adapter=`+dom+`;return adapter.snapshot()}`, nil, &s)
 	if e == nil && s.Structure && !s.Login && !a.bulkPageDirty {
 		a.observe(&s)
 	}
-	return s, s.Structure && !s.Login, e
+	return s, s.Structure && !s.Login, status, e
 }
 
 // Retain evidence across refreshes and other account updates. A normal status
@@ -154,7 +161,101 @@ func uniqueAccount(s Snapshot, id string) (Account, bool) {
 	}
 	return result, n == 1
 }
-func (a *Adapter) Update(ctx context.Context, id *string) (string, error) {
+
+type updateDiagnostics struct {
+	click              string
+	probeAttempts      int
+	lastProbeState     string
+	lastDocumentStatus int
+	lastProbeError     string
+	sawOK              bool
+	updatingBefore     int
+	updatingAfter      int
+	receiptPresent     bool
+	receiptChanged     bool
+	bulkEnabledAfter   bool
+	targetStatusAfter  string
+}
+
+func countUpdating(accounts []Account) int {
+	n := 0
+	for _, x := range accounts {
+		if x.Status == "updating" {
+			n++
+		}
+	}
+	return n
+}
+
+func classifyClick(clicked bool, clickedErr string, err error) string {
+	if clickedErr != "" {
+		return "control_changed"
+	}
+	if err == nil {
+		if clicked {
+			return "clicked"
+		}
+		return "not_clicked"
+	}
+	if browser.NavigationInterrupted(err) {
+		return "navigation_interrupted"
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		return "timeout"
+	}
+	if failure.Code(err) == 4 {
+		return "script_error"
+	}
+	return "call_error"
+}
+
+func (a *Adapter) logUpdateFailure(bulk bool, diag updateDiagnostics, summary browser.UpdateSummary, err error) {
+	if a.Logger == nil {
+		return
+	}
+	target := "extra"
+	if bulk {
+		target = "bulk"
+	}
+	attrs := []any{
+		"target", target,
+		"click", diag.click,
+		"dialog", summary.Dialog,
+		"requestsSent", summary.RequestsSent,
+		"responsesReceived", summary.ResponsesReceived,
+		"pendingRequests", summary.PendingRequests,
+		"failedRequests", summary.FailedRequests,
+		"canceledRequests", summary.CanceledRequests,
+		"probeAttempts", diag.probeAttempts,
+		"lastProbeState", diag.lastProbeState,
+		"updatingBefore", diag.updatingBefore,
+		"error", failure.Safe(err),
+	}
+	if len(summary.ResponseStatuses) > 0 {
+		attrs = append(attrs, "responseStatuses", summary.ResponseStatuses)
+	}
+	if diag.lastDocumentStatus > 0 {
+		attrs = append(attrs, "lastDocumentStatus", diag.lastDocumentStatus)
+	}
+	if diag.lastProbeError != "" {
+		attrs = append(attrs, "lastProbeError", diag.lastProbeError)
+	}
+	if diag.sawOK {
+		attrs = append(attrs,
+			"updatingAfter", diag.updatingAfter,
+			"receiptPresent", diag.receiptPresent,
+			"receiptChanged", diag.receiptChanged,
+		)
+		if bulk {
+			attrs = append(attrs, "bulkEnabledAfter", diag.bulkEnabledAfter)
+		} else if diag.targetStatusAfter != "" {
+			attrs = append(attrs, "targetStatusAfter", diag.targetStatusAfter)
+		}
+	}
+	a.Logger.Warn("update confirmation failed", attrs...)
+}
+
+func (a *Adapter) Update(ctx context.Context, id *string) (status string, err error) {
 	if id == nil {
 		// Start a new bulk cycle, retaining only updates still active now.
 		a.observedUpdating = nil
@@ -195,8 +296,18 @@ func (a *Adapter) Update(ctx context.Context, id *string) (string, error) {
 			return "unknown", failure.New(4, "bulk update is unavailable without evidence of an active update")
 		}
 	}
-	a.Browser.BeginUpdate(id == nil)
+	a.Browser.BeginUpdate(id == nil, a.AccountsURL)
 	defer a.Browser.EndUpdate()
+	diag := updateDiagnostics{
+		click:          "pending",
+		lastProbeState: "none",
+		updatingBefore: countUpdating(before.Accounts),
+	}
+	defer func() {
+		if err != nil {
+			a.logUpdateFailure(id == nil, diag, a.Browser.UpdateSummary(), err)
+		}
+	}()
 	if id == nil {
 		a.bulkPageDirty = true
 	}
@@ -207,6 +318,7 @@ func (a *Adapter) Update(ctx context.Context, id *string) (string, error) {
 	}
 	e = a.Browser.Call(c, `function(arg){const adapter=`+dom+`;return adapter.click(arg)}`, map[string]any{"id": id}, &clicked)
 	cancel()
+	diag.click = classifyClick(clicked.Clicked, clicked.Error, e)
 	if ctx.Err() != nil {
 		return "unknown", ctx.Err()
 	}
@@ -227,12 +339,26 @@ func (a *Adapter) Update(ctx context.Context, id *string) (string, error) {
 		if a.Browser.UnexpectedDialog() {
 			return "failed", failure.New(4, "unexpected dialog was dismissed")
 		}
-		after, ok, pe := a.Probe(deadline)
-		if pe != nil && failure.Code(pe) == 3 {
-			return "failed", pe
+		diag.probeAttempts++
+		after, ok, docStatus, pe := a.probe(deadline)
+		if docStatus > 0 {
+			diag.lastDocumentStatus = docStatus
 		}
-		if pe == nil && ok {
+		if pe != nil {
+			diag.lastProbeState = "probe_error"
+			diag.lastProbeError = failure.Safe(pe)
+			if failure.Code(pe) == 3 {
+				return "failed", pe
+			}
+		} else if ok {
+			diag.lastProbeState = "ok"
+			diag.lastProbeError = ""
+			diag.sawOK = true
+			diag.updatingAfter = countUpdating(after.Accounts)
+			diag.receiptPresent = after.Receipt != ""
+			diag.receiptChanged = after.Receipt != "" && after.Receipt != before.Receipt
 			if id == nil {
+				diag.bulkEnabledAfter = after.BulkEnabled
 				transition := false
 				for _, x := range after.Accounts {
 					old, found := uniqueAccount(before, x.ID)
@@ -245,6 +371,13 @@ func (a *Adapter) Update(ctx context.Context, id *string) (string, error) {
 				}
 			} else {
 				x, found := uniqueAccount(after, *id)
+				if !found {
+					diag.targetStatusAfter = "missing"
+				} else if x.Ambiguous {
+					diag.targetStatusAfter = "ambiguous"
+				} else {
+					diag.targetStatusAfter = x.Status
+				}
 				// A redraw can temporarily remove identity links or duplicate rows/controls.
 				// Keep observing within the action deadline; never repeat the click.
 				if found && !x.Ambiguous {
@@ -258,7 +391,9 @@ func (a *Adapter) Update(ctx context.Context, id *string) (string, error) {
 					// receipt also cannot identify this row; require its updating state.
 				}
 			}
-		} else if pe == nil {
+		} else {
+			diag.lastProbeState = "structure_missing"
+			diag.lastProbeError = ""
 			u, _ := a.Browser.URL(a.Browser.Context)
 			if !SameAccountsURL(u, a.AccountsURL) || after.Login {
 				return "failed", failure.New(3, "authentication lost during update")
