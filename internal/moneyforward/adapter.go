@@ -177,6 +177,14 @@ type updateDiagnostics struct {
 	targetStatusAfter  string
 }
 
+func (d *updateDiagnostics) recordProbeError(pe error, deadlineExpired bool) {
+	if deadlineExpired && errors.Is(pe, context.DeadlineExceeded) && d.lastProbeState != "none" {
+		return
+	}
+	d.lastProbeState = "probe_error"
+	d.lastProbeError = failure.Safe(pe)
+}
+
 func countUpdating(accounts []Account) int {
 	n := 0
 	for _, x := range accounts {
@@ -345,8 +353,7 @@ func (a *Adapter) Update(ctx context.Context, id *string) (status string, err er
 			diag.lastDocumentStatus = docStatus
 		}
 		if pe != nil {
-			diag.lastProbeState = "probe_error"
-			diag.lastProbeError = failure.Safe(pe)
+			diag.recordProbeError(pe, deadline.Err() != nil)
 			if failure.Code(pe) == 3 {
 				return "failed", pe
 			}

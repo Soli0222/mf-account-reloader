@@ -81,3 +81,26 @@ func TestLogUpdateFailureEmitsSafeDiagnostics(t *testing.T) {
 		t.Fatalf("log leaked URL: %s", raw)
 	}
 }
+
+func TestRecordProbeErrorPreservesStateOnDeadline(t *testing.T) {
+	// When no prior probe succeeded, a deadline error is still recorded.
+	first := updateDiagnostics{lastProbeState: "none"}
+	first.recordProbeError(context.DeadlineExceeded, true)
+	if first.lastProbeState != "probe_error" || first.lastProbeError != "operation deadline exceeded" {
+		t.Fatalf("initial deadline not recorded: %+v", first)
+	}
+
+	// When a prior probe already succeeded, a final poll interrupted by the
+	// polling loop's own deadline must not clobber the observed state.
+	afterOK := updateDiagnostics{lastProbeState: "ok", sawOK: true}
+	afterOK.recordProbeError(context.DeadlineExceeded, true)
+	if afterOK.lastProbeState != "ok" || afterOK.lastProbeError != "" {
+		t.Fatalf("deadline clobbered prior ok state: %+v", afterOK)
+	}
+
+	// Non-deadline errors are always recorded even if the deadline also expired.
+	afterOK.recordProbeError(failure.New(1, "site request failed (HTTP 503)"), true)
+	if afterOK.lastProbeState != "probe_error" || afterOK.lastProbeError != "site request failed (HTTP 503)" {
+		t.Fatalf("non-deadline error was not recorded: %+v", afterOK)
+	}
+}
