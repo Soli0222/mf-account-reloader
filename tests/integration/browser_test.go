@@ -3,8 +3,10 @@
 package integration
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -444,6 +446,70 @@ func TestOnlyRenderedAccountStatus(t *testing.T) {
 			}
 			if len(events()) != 0 {
 				t.Fatal("reading status sent an update")
+			}
+		})
+	}
+}
+
+func TestUpdateFailureDiagnostics(t *testing.T) {
+	for _, tt := range []struct {
+		name           string
+		options        map[string]any
+		wantSent       float64
+		wantResponses  float64
+		wantStatuses   bool
+		wantEventCount int
+	}{
+		{
+			name:           "sent request without receipt",
+			options:        map[string]any{"noReceipt": true},
+			wantSent:       1,
+			wantResponses:  1,
+			wantStatuses:   true,
+			wantEventCount: 1,
+		},
+		{
+			name:           "clicked without network request",
+			options:        map[string]any{"noRequest": true},
+			wantSent:       0,
+			wantResponses:  0,
+			wantStatuses:   false,
+			wantEventCount: 0,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			a, events := setup(t, tt.options)
+			var logBuf bytes.Buffer
+			a.Logger = slog.New(slog.NewJSONHandler(&logBuf, &slog.HandlerOptions{Level: slog.LevelInfo}))
+			ctx, cancel := context.WithTimeout(context.Background(), testRunTimeout)
+			defer cancel()
+			status, err := a.Update(ctx, nil)
+			if status != "unknown" || failure.Code(err) != 4 {
+				t.Fatalf("status=%s code=%d err=%v", status, failure.Code(err), err)
+			}
+			if len(events()) != tt.wantEventCount {
+				t.Fatalf("events=%v want count %d", events(), tt.wantEventCount)
+			}
+			raw := strings.TrimSpace(logBuf.String())
+			var entry map[string]any
+			if err := json.Unmarshal([]byte(raw), &entry); err != nil {
+				t.Fatalf("invalid diagnostic log JSON: %v\n%s", err, raw)
+			}
+			if entry["msg"] != "update confirmation failed" || entry["target"] != "bulk" || entry["click"] != "clicked" {
+				t.Fatalf("unexpected diagnostic header: %v", entry)
+			}
+			if entry["requestsSent"] != tt.wantSent || entry["responsesReceived"] != tt.wantResponses {
+				t.Fatalf("requestsSent=%v responsesReceived=%v want %v/%v (%s)", entry["requestsSent"], entry["responsesReceived"], tt.wantSent, tt.wantResponses, raw)
+			}
+			_, hasStatuses := entry["responseStatuses"]
+			if hasStatuses != tt.wantStatuses {
+				t.Fatalf("hasStatuses=%v want %v (%s)", hasStatuses, tt.wantStatuses, raw)
+			}
+			if entry["lastProbeState"] != "ok" || entry["receiptPresent"] != false {
+				t.Fatalf("unexpected probe state: %s", raw)
+			}
+			if strings.Contains(raw, "人工口座") || strings.Contains(raw, "127.0.0.1") {
+				t.Fatalf("diagnostic log leaked sensitive data: %s", raw)
 			}
 		})
 	}

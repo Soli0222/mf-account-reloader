@@ -39,6 +39,7 @@ function render(){
 }
 async function update(id){
  if(options.dialog&&!confirm(options.dialog))return;
+ if(options.noRequest)return;
  if(id===null&&options.bulkPostNavigation){
   const form=document.createElement('form');form.method='POST';form.action='/accounts';document.body.append(form);form.submit();return;
  }
