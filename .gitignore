@@ -1,11 +1,16 @@
 /data/
 /bin/
 /dist/
+/build/
+.cache/
 *.test
 *.tgz
-.env
-.env.*
+.env*
 !.env.example
+!.env.*.example
+.DS_Store
+.idea/
+.vscode/
 *auth-state*.json
 *profile*/
 *secret*
@@ -15,6 +20,7 @@
 *.jpg
 *.html
 coverage*
+*.coverprofile
 !testdata/*.html
 /config.yaml
 /deploy-values.yaml
