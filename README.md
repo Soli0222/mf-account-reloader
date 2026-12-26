@@ -278,7 +278,7 @@ Renovateは3時間ごとにGo、Go module、Dockerベースイメージ、Chromi
 
 ChromiumはDockerfileのバージョン固定を維持し、Debian trixie向けの公式配布ページをRenovateのcustom datasourceで参照します。これは、Debian Securityの`Packages.xz`を読めない[Renovate #44330](https://github.com/renovatebot/renovate/issues/44330)の回避策です。3パッケージすべてに更新候補が揃ってからPRを作成し、amd64/arm64のコンテナテストで検証します。
 
-`main`のconventional commitからrelease-pleaseがrelease PRを作ります。毎週日曜07:00 JSTに、`main`向けのrelease-pleaseブランチで、Appが作成し`autorelease: pending`ラベルを持つPRを確認します。集約checkの`CI required`を含むCIが成功した場合だけsquash mergeします。checkがないPRはマージしません。
+`Soli0222/repo-baseline`の集中処理が毎日、`main`のconventional commitからrelease-pleaseでrelease PRを作ります。毎週日曜07:00 JSTに、`main`向けのrelease-pleaseブランチで、release App（移行前のRenovate Appも可）が作成し`autorelease: pending`ラベルを持つPRを確認します。集約checkの`CI required`を含むCIが成功した場合だけsquash mergeします。checkがないPRはマージしません。
 
 release SHAからamd64/arm64イメージを公開し、その成功後に最新mainのChartをOCIへ調停します。各アプリreleaseとChartが必ず1対1になるわけではありません。共有publish処理の結果は`published`、`no-op`、`deferred`です。`deferred`はイメージ未公開などで公開を延期した状態です。Chartの公開状態は、リリースpipelineまたは毎日04:17 JSTの定期処理で確認し、必要に応じて公開します。
 
@@ -294,11 +294,12 @@ release SHAからamd64/arm64イメージを公開し、その成功後に最新m
 
 ### GitHubで確認する設定
 
-release-pleaseと週次マージには、Renovateと同じGitHub Appを使います。必要な設定は次のとおりです。
+release PR作成と週次マージには、repo-baselineの専用release Appを使います。必要な設定は次のとおりです。
 
-- Secrets：`RENOVATE_CLIENT_ID`、`RENOVATE_PRIVATE_KEY`。他リポジトリのSecretsは自動共有されません。
-- GitHub App：本リポジトリへのインストール。Contents、Issues、Pull requests、Workflowsのwrite、Checksのread権限。権限を変更した場合はインストール側の承認も必要です。
+- Secrets：App鍵はrepo-baselineだけに登録し、このリポジトリには置きません。
+- GitHub App：本リポジトリへのrelease Appのインストール。Contents、Issues、Pull requestsのwrite、ChecksとCommit statusesのread権限。
 - Actions：workflow実行とreusable workflowの利用許可。release PRはApp tokenで作り、通常のPR CIを起動します。
+- Release作成と公開：本リポジトリのGITHUB_TOKENを使い、imageとChartの公開を同じrunの後続jobで実行します。
 - GHCR：`GITHUB_TOKEN`から本リポジトリのアプリ/Chart packageへwriteできること。既存packageではrepository accessを設定します。packageのvisibilityはPublicに設定します。
 - Branch protection / ruleset：`CI required`をrequired checkに設定し、squash mergeを許可。共有Chart publishは`GITHUB_TOKEN`でmainへversionをcommit backするため、この書き込みを許可する設定が必要です。管理者を含む全pushでPRを必須にする規則のままでは失敗します。
 
