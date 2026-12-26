@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.15](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.14...v0.1.15) (2026-12-26)
+
+
+### 修正・依存関係の更新
+
+* **deps:** update module github.com/chromedp/cdproto to v0.162.6 ([#125](https://github.com/Soli0222/mf-account-reloader/issues/125)) ([20e078d](https://github.com/Soli0222/mf-account-reloader/commit/20e078d5646a7fde6e750978d39953c348fafa1e))
+* **deps:** update module github.com/chromedp/cdproto to v0.162.7 ([#127](https://github.com/Soli0222/mf-account-reloader/issues/127)) ([70cc721](https://github.com/Soli0222/mf-account-reloader/commit/70cc721b921d1611a3d1e2cf16b8ddd4393aafcc))
+
+
+### 保守
+
+* centralize release PR management ([#130](https://github.com/Soli0222/mf-account-reloader/issues/130)) ([fd34954](https://github.com/Soli0222/mf-account-reloader/commit/fd349540096ef13c52574a483315e3a33b1228fe))
+* **chart:** bump mf-account-reloader chart version to 0.2.13 ([4aa7739](https://github.com/Soli0222/mf-account-reloader/commit/4aa77390758125d10e25ba3de045b98280c8eb49))
+* remove per-repository Renovate workflow ([#129](https://github.com/Soli0222/mf-account-reloader/issues/129)) ([3227a97](https://github.com/Soli0222/mf-account-reloader/commit/3227a9774a785bec4fca207882690a5a03ad2307))
+
 ## [0.1.14](https://github.com/Soli0222/mf-account-reloader/compare/v0.1.13...v0.1.14) (2026-12-23)
 
 
